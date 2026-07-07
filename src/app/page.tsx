@@ -1,7 +1,7 @@
 'use client';
 
 import TaskTable from "@/components/TaskTable";
-import AISummary from "@/components/AISummary"; // <-- Import it
+import { TaskTicker } from "@/components/TaskTicker"; // <-- Import TaskTicker
 import { useTaskFeed } from "@/hooks/useTaskFeed";
 
 export default function Home() {
@@ -16,8 +16,9 @@ export default function Home() {
         <p className="text-slate-400 mt-2 text-lg">Manage your tasks in real-time.</p>
       </div>
 
-      {/* Our new AI Summary component goes here! */}
-      <AISummary />
+      {/* Live Ticker */}
+      <TaskTicker apiBase="http://localhost:4000" />
+
 
       <TaskTable />
     </main>

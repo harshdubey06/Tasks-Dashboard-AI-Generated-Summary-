@@ -3,13 +3,16 @@ import { NextResponse } from 'next/server';
 export const dynamic = 'force-dynamic'; // Prevent Next.js from caching this route!
 
 export async function GET() {
+    // 1. Declare the interval variable here so both start() and cancel() can access it
+    let interval: NodeJS.Timeout;
+
     const stream = new ReadableStream({
         start(controller) {
             // Send an initial connected message
             controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify({ type: 'CONNECTED' })}\n\n`));
 
-            // Every 8 seconds, randomly generate a new "live" task and push it through the tunnel
-            const interval = setInterval(() => {
+            // 2. Assign to the interval variable without using "const"
+            interval = setInterval(() => {
                 const types = ['bug', 'feature', 'chore'];
                 const statuses = [0, 1, 2];
                 const randomId = Math.floor(Math.random() * 10000) + 100;
@@ -30,9 +33,11 @@ export async function GET() {
                 controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(newTaskEvent)}\n\n`));
             }, 8000);
 
-            // Cleanup when the stream ends
-            return () => clearInterval(interval);
         },
+        // THIS is the proper way to cleanup a ReadableStream when the user disconnects
+        cancel() {
+            clearInterval(interval);
+        }
     });
 
     // We must return these specific headers to keep the connection open permanently

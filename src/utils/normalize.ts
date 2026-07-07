@@ -1,12 +1,15 @@
 import { RawTask, Task, TaskStatus, TaskType } from '../types/task';
 
 // Helper to map status codes safely
-const mapStatus = (code?: number): TaskStatus => {
-    switch (code) {
-        case 0: return 'todo';
-        case 1: return 'in-progress';
-        case 2: return 'done';
-        default: return 'todo'; // Fallback if data is corrupted
+const mapStatus = (status?: string): TaskStatus => {
+    const normalized = status?.toLowerCase();
+    switch (normalized) {
+        case 'todo': return 'todo';
+        case 'in_progress':
+        case 'inprogress': return 'in-progress';
+        case 'done':
+        case 'qa': return 'done';
+        default: return 'todo'; // Fallback if data is corrupted or BLOCKED
     }
 };
 
@@ -16,26 +19,30 @@ const mapType = (type?: string): TaskType => {
     if (normalized === 'bug' || normalized === 'feature' || normalized === 'chore') {
         return normalized as TaskType;
     }
-    return 'feature'; // Fallback
+    return 'feature'; // Fallback for unknown types like "video"
 };
 
 // The main normalize function
 export const normalizeTask = (raw: RawTask): Task => {
     return {
         // Ensure ID is always a string
-        id: raw.task_id ? String(raw.task_id) : `generated-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
+        id: raw.id || `generated-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
 
         // Provide fallback strings for missing data
-        title: raw.title_text || 'Untitled Task',
-        description: raw.desc || 'No description provided.',
+        title: raw.title || 'Untitled Task',
+        description: '', // The official backend does not send a desc, so we'll just leave it empty
 
         // Use our safe mappers
-        status: mapStatus(raw.status_code),
-        type: mapType(raw.type_str),
+        status: mapStatus(raw.status),
+        type: mapType(raw.type),
 
-        // Ensure date is a valid number timestamp
-        createdAt: raw.created_date
-            ? new Date(raw.created_date).getTime() || Date.now()
+        // Assignee mapping
+        assigneeName: raw.assignee?.name || null,
+
+        // Ensure date is a valid number timestamp (could be ISO string or number)
+        createdAt: Date.now(), // Original didn't send createdAt, so we can just use now
+        updatedAt: raw.updatedAt 
+            ? new Date(raw.updatedAt).getTime() || Date.now()
             : Date.now(),
     };
 };

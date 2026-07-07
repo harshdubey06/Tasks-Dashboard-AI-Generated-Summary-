@@ -81,6 +81,8 @@ export default function TaskTable() {
                             <th className="px-6 py-4 font-medium tracking-wider">Task Name</th>
                             <th className="px-6 py-4 font-medium tracking-wider">Type</th>
                             <th className="px-6 py-4 font-medium tracking-wider">Status</th>
+                            <th className="px-6 py-4 font-medium tracking-wider">Assignee</th>
+                            <th className="px-6 py-4 font-medium tracking-wider">Updated At</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -99,6 +101,12 @@ export default function TaskTable() {
                                     </td>
                                     <td className="px-6 py-4">
                                         <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">{task.status}</span>
+                                    </td>
+                                    <td className="px-6 py-4 text-slate-300">
+                                        {task.assigneeName || <span className="text-slate-500 italic">Unassigned</span>}
+                                    </td>
+                                    <td className="px-6 py-4 text-slate-400 whitespace-nowrap">
+                                        {new Date(task.updatedAt).toLocaleDateString()} {new Date(task.updatedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                                     </td>
                                 </tr>
                             ))

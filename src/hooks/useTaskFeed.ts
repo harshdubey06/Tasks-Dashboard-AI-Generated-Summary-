@@ -1,38 +1,47 @@
 import { useEffect } from 'react';
 import { useAppDispatch } from '../store/hooks';
-import { upsertTask } from '../store/tasksSlice';
-import { normalizeTasks } from '../utils/normalize';
+import { updateTask } from '../store/tasksSlice';
 
 export function useTaskFeed() {
     const dispatch = useAppDispatch();
 
     useEffect(() => {
-        // Open the tunnel to our new streaming API
-        const eventSource = new EventSource('/api/stream');
+        // Connect to the official mock server WebSocket
+        const ws = new WebSocket('ws://localhost:4000/ws');
 
-        // Listen for any messages coming through the tunnel
-        eventSource.onmessage = (event) => {
+        ws.onmessage = (event) => {
             const data = JSON.parse(event.data);
 
-            if (data.type === 'NEW_TASK') {
-                // We got a new task! Normalize the messy JSON into our clean TypeScript type
-                const cleanTask = normalizeTasks([data.payload])[0];
-
-                // Dispatch it instantly into Redux! 
-                // Because we set up `sortComparer` earlier, Redux will automatically 
-                // slide it right to the top of our list!
-                dispatch(upsertTask(cleanTask));
+            if (data.kind === 'task.updated') {
+                const mappedStatus = data.payload.status.toLowerCase() === 'todo' ? 'todo' :
+                                     (data.payload.status.toLowerCase() === 'inprogress' || data.payload.status.toLowerCase() === 'in_progress') ? 'in-progress' :
+                                     (data.payload.status.toLowerCase() === 'done' || data.payload.status.toLowerCase() === 'qa') ? 'done' : 'todo';
+                dispatch(updateTask({
+                    id: data.payload.id,
+                    changes: {
+                        status: mappedStatus as any,
+                        updatedAt: new Date(data.payload.updatedAt).getTime()
+                    }
+                }));
+            } else if (data.kind === 'task.assigned') {
+                dispatch(updateTask({
+                    id: data.payload.id,
+                    changes: {
+                        assigneeName: data.payload.assignee ? data.payload.assignee.name : null
+                    }
+                }));
+            } else if (data.kind === 'annotation.created') {
+                // The mock server doesn't provide the full task on this event, 
+                // but we could increment the annotationCount if we had it in our state (optional)
             }
         };
 
-        eventSource.onerror = (error) => {
-            console.error('Real-Time Stream Error:', error);
-            eventSource.close();
+        ws.onerror = (error) => {
+            console.error('WebSocket Error:', error);
         };
 
-        // When the user leaves the page, close the tunnel
         return () => {
-            eventSource.close();
+            ws.close();
         };
     }, [dispatch]);
 }
