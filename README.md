@@ -2,7 +2,7 @@
 
 1. README.md 
 2. ARCHITECTURE.md 
-3. BugsCorrection.md (5 Bugs Fixed)
+3. DECISIONS.md (5 Bugs Fixed)
 
 
 
