@@ -70,8 +70,16 @@ export default function TaskTable() {
             </div>
 
             <div className="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-800">
-                <h2 className="text-xl font-bold text-slate-100">All Tasks</h2>
-                {status === 'loading' && <span className="text-sm font-medium text-indigo-400 animate-pulse">Loading...</span>}
+                <div className="flex items-center gap-3">
+                    <h2 className="text-xl font-bold text-slate-100">All Tasks</h2>
+                    {status === 'loading' && tasks.length > 0 && (
+                        <span className="px-2 py-0.5 rounded text-xs font-semibold bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                            Showing Cached Data...
+                        </span>
+                    )}
+                </div>
+                {status === 'loading' && tasks.length === 0 && <span className="text-sm font-medium text-indigo-400 animate-pulse">Loading...</span>}
             </div>
 
             <div className="overflow-x-auto min-h-[400px]">

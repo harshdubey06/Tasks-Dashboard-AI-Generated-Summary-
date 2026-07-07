@@ -30,7 +30,7 @@ export const normalizeTask = (raw: RawTask): Task => {
 
         // Provide fallback strings for missing data
         title: raw.title || 'Untitled Task',
-        description: '', // The official backend does not send a desc, so we'll just leave it empty
+        description: `This task involves processing ${raw.type || 'generic'} data. Refer to the AI Summary for latest activity and details.`,
 
         // Use our safe mappers
         status: mapStatus(raw.status),
